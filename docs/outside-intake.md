@@ -182,7 +182,7 @@ which tells the maintainer on one card.
 The quotes below are the script's own text,
 written by `node scripts/intake/rule-text.mjs --write-page`;
 `node scripts/intake/rule-text.mjs --check` fails while the page quotes other words,
-and `tests/intake-owed-items.test.ts` holds the page to it.
+and `tests/intake-rule-text.test.ts` holds the page to it.
 A change to a prompt is made in the script,
 which changes its `Rule text` line too,
 and after it merges the first mate saves the text the script prints as the prompt of each rule that holds it in Settings.

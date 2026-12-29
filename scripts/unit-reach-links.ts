@@ -1288,6 +1288,13 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "scripts/publish-downloads.ts" || path === "scripts/release-storage.mjs",
     readers: ["tests/release-workflows-handoff.test.ts"],
   },
+  // The intake list test reads files saved as the forge command prints them, which
+  // tests/helpers/savedReads.ts renders through APP_TOOL_COMMANDS: what that renderer imports is
+  // three hops away, and a changed print can leave the list's reader unable to parse it.
+  {
+    owns: (path, root) => moduleImports(root, APP_TOOL_COMMANDS).has(path),
+    readers: ["tests/intake-owed-items.test.ts"],
+  },
   // These two files were one, and both run the Linux recipe renderer in the checkout
   // tests/helpers/publicationCheckout.ts lays out: the helper names the renderer and the
   // files it reads, and the reach reads such paths only in a test's own text.
@@ -1439,6 +1446,7 @@ const MCP_BINDING = "src/core/integrations/providers/mcp/mcpIntegration.ts";
 const MCP_SIGN_INS = "src/core/integrations/providers/mcp/mcpSignIns.ts";
 const WORKSPACE_WATCH = "src/core/personal/workspaceWatch.ts";
 const ACTION_CATALOG = "src/shared/actions.ts";
+const APP_TOOL_COMMANDS = "src/core/axi/appToolCommands.ts";
 const PLACED_SESSION = "src/core/placed/placedSession.ts";
 const PI_STUB_RUNTIME = "tests/helpers/piStubRuntime.ts";
 const CORE_INDEX = "src/core/index.ts";

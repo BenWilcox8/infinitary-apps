@@ -1138,6 +1138,7 @@
         "!tests/intake-scripts.test.ts",
         "!tests/intake-shadow-start.test.ts",
         "!tests/intake-replay-set.test.ts",
+        "!tests/intake-rule-text.test.ts",
         "!tests/intake-owed-items.test.ts",
         "!tests/discord-feedback-check.test.ts",
         "!tests/discord-feedback-rules.test.ts",
