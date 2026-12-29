@@ -113,7 +113,7 @@ struct PhoneNamesFold: View {
     var body: some View {
         DisclosureGroup(isExpanded: $open) { PhoneNameRows(names: names, id: "\(id)-rows") } label: {
             HStack(spacing: PhoneTheme.space2) {
-                Text(label).font(PhoneFont.callout)
+                Text(label).font(PhoneFont.callout).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 Text(PhoneCardLinks.number(names.count)).font(PhoneFont.mono)
             }.foregroundStyle(PhoneTheme.secondary)
