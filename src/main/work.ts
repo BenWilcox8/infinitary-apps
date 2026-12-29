@@ -117,8 +117,18 @@ function savedPasswords(mainDir: string): HostKeychain {
   };
 }
 
-/** The commands that live past Chromium's start, and so need a display to draw on. */
+/**
+ * The commands that write the work folder and live past Chromium's start: on
+ * Windows they need the folder private first, on Linux a display.
+ */
 const DRAWING_COMMANDS = new Set(["join", "run", "update", "remove", "connect"]);
+
+/**
+ * On Linux, the commands that draw nothing but still wait past Chromium's
+ * start for the running work's door: with no display, Chromium's start ends
+ * them before the door answers.
+ */
+const DOOR_COMMANDS = new Set(["allow", "end"]);
 
 /**
  * What the work mode needs before Chromium opens a display: on Linux, a
@@ -131,7 +141,10 @@ const DRAWING_COMMANDS = new Set(["join", "run", "update", "remove", "connect"])
 export async function prepareWorkMode(args: readonly string[]): Promise<boolean> {
   const platform = hostPlatform();
   if (platform === "win32" && DRAWING_COMMANDS.has(args[0] ?? "")) return prepareOnWindows();
-  if (platform !== "linux" || !DRAWING_COMMANDS.has(args[0] ?? "")) return true;
+  const command = args[0] ?? "";
+  if (platform !== "linux" || !(DRAWING_COMMANDS.has(command) || DOOR_COMMANDS.has(command))) {
+    return true;
+  }
   const { place } = workContext();
   const chromiumPlatform = app.commandLine.getSwitchValue("ozone-platform");
   const own = await startOwnDisplay({

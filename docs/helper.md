@@ -401,7 +401,7 @@ Measured on GitHub's Ubuntu 24.04 with Electron 43: the work mode with no displa
 So the work mode on Linux draws on a display of its own, as Orca's windowless mode does (`startOwnDisplay`, `src/main/ownDisplay.ts`):
 
 - **Before Chromium opens one.**
-  The main entry awaits it before the work mode loads (`prepareWorkMode`, `src/main/work.ts`), for each command that lives past Chromium's start (`join`, `run`, `update`, `remove`, `connect`); `version` and `status` end before Chromium draws anything and need none.
+  The entry awaits it before the work mode loads (`prepareWorkMode`, `src/main/work.ts`) for each command living past Chromium's start: `join`, `run`, `update`, `remove`, `connect`, `allow`, `end`.
 - **Xvfb, with a key of its own.**
   It starts Xvfb with no network listener, and an MIT-MAGIC-COOKIE-1 in `display.auth`, which only this user may read and which `XAUTHORITY` names; Xvfb with no key lets any user on the computer look at what it draws, and a task's browser there may hold a sign-in.
   The first work mode that finds no whole key there makes one, linked into place once written, and every later one on the folder uses it: the run, the controller the home's SSH connection starts and an update often start together, and a start that removed and re-created the key would fail on the file another start had just made, leaving that work mode running with nothing on stdout or in its work log, or replace the key another's Xvfb had loaded, so that work mode's next connections would be refused.
