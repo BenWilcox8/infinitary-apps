@@ -36,6 +36,7 @@ import {
   TaskPriorityMark,
   TaskStatusMark,
   TextArea,
+  WorkingMark,
 } from "../index";
 
 /**
@@ -268,6 +269,9 @@ export function UiKitGallery() {
       </Item>
       <Item name="Switch">
         <Switch checked label="Compact rows" />
+      </Item>
+      <Item name="WorkingMark">
+        <WorkingMark />
       </Item>
       <Item name="GroupedPills">
         <GroupedPills
