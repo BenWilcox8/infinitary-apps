@@ -48,6 +48,10 @@ so after a restart a run counts from its first reading,
 and its release entry and ended record say so (`countedSinceRestart`,
 "The journal").
 A run that ended before any reading measured it says `peak memory not measured`, naming its declaration, and never prints a made-up figure.
+When the system refuses the process for the peak's request,
+the line goes unsaid and the run still exits with its program's own status:
+an exit trap set before the request keeps it,
+since bash ends the script there with a status of its own (INF-19775).
 The wrapper asks with `peak --caller` and its own process number, the run's recorded caller (on Windows the number it named in its claims), the app answers it without a command process, as it answers claims ([AXI commands](axi-commands.md), "The command process"), and the line answers only the asking task's run.
 A cancelled run's release keeps the cancel as its reason whichever request or pass sees its group end first.
 When the cancel found the run's program still running, the answer's first line is `cancelled: true`, which the wrapper reads and does not print, whichever request or pass sees the group end first ("Cancelling a run").
