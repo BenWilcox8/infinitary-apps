@@ -44595,6 +44595,10 @@
                 "answers": {
                   "type": "boolean",
                   "const": true
+                },
+                "quiet": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -46754,6 +46758,10 @@
                     "const": true
                   },
                   "answers": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "quiet": {
                     "type": "boolean",
                     "const": true
                   }
@@ -50655,6 +50663,11 @@
                 "actionId",
                 "pick"
               ]
+            },
+            "unsentPicks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 256
             }
           },
           "required": [
@@ -51507,6 +51520,11 @@
                       "actionId",
                       "pick"
                     ]
+                  },
+                  "unsentPicks": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 256
                   }
                 },
                 "required": [
@@ -51909,6 +51927,10 @@
                             "place": {
                               "type": "string",
                               "const": "aside"
+                            },
+                            "ended": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -52045,6 +52067,10 @@
                                 "place": {
                                   "type": "string",
                                   "const": "aside"
+                                },
+                                "ended": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -54045,6 +54071,10 @@
                       "const": true
                     },
                     "answers": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "quiet": {
                       "type": "boolean",
                       "const": true
                     }
@@ -212103,6 +212133,10 @@
                 "answers": {
                   "type": "boolean",
                   "const": true
+                },
+                "quiet": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -213458,6 +213492,11 @@
               "actionId",
               "pick"
             ]
+          },
+          "unsentPicks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 256
           }
         },
         "required": [

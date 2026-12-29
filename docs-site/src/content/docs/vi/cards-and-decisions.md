@@ -132,6 +132,11 @@ Thẻ rời khỏi Đang chờ bạn, và đúng lúc đó chính thẻ ấy t�
 Các lựa chọn của bạn và mọi thứ bạn đã gõ quay lại cùng thẻ.
 Nếu bạn đã xem thẻ, nó vẫn ở trước mặt bạn với dòng "Đã hoãn theo trả lời của bạn đến 16:30", hoặc điều sẽ đưa nó trở lại, và một nút **Đóng**.
 
+Khi người viết rút lại thẻ, hoặc công việc của thẻ kết thúc, trước khi bạn trả lời, những gì bạn đã chọn hoặc gõ trên thẻ vẫn còn, kể cả sau khi khởi động lại.
+Thẻ cho biết còn bao nhiêu lựa chọn chưa gửi và hiện **Gửi các câu trả lời của tôi** bên cạnh **Đóng**.
+**Gửi các câu trả lời của tôi** gửi chúng cho người viết trong một câu trả lời; **Đóng** xóa các lựa chọn chưa gửi và gửi những gì bạn đã gõ dưới dạng câu trả lời.
+Bạn có thể đặt thẻ như vậy sang một bên mà vẫn giữ những điều chưa gửi, và thẻ bạn đã đặt sang một bên từ trước vẫn nằm ở đó, được đánh dấu là đã kết thúc.
+
 ## Chỉ vào một phần của thẻ {#pointing-at-part-of-a-card}
 
 Để nói lời của bạn nhắm tới phần nào của thẻ, hãy chỉ vào phần đó.

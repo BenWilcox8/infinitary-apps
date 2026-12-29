@@ -451,6 +451,7 @@
   "cardCrewmateSendFailed": "This line could not be sent right now.",
   "cardCrewmateSurface": "Crewmate",
   "cardDecline": "Decline",
+  "cardEndedAsideRest": "Put aside · keeps what you have not sent",
   "cardEndedClose": "Close",
   "cardEndedCloseCard": "Close card",
   "cardEndedCloseRest": "Close · nothing on it waits on you",
@@ -462,6 +463,7 @@
   "cardEndedPutOffEventLine": "Put off until an event from {source} by your reply. It comes back then.",
   "cardEndedPutOffTimeLine": "Put off until {time} by your reply. It comes back then.",
   "cardEndedPutOffWordLine": "Put off until your word, by your reply. Your first mate brings it back when you ask.",
+  "cardEndedSendAnswers": "Send my answers",
   "cardEndedSettledLine": "Settled by your reply: {reason}. Nothing on it waits on you.",
   "cardEndedTaskCarriedOn": "{task} was carried on by {other} before you answered, so nothing here was done.",
   "cardEndedTaskClosed": "{task} closed before you answered, so nothing here was done.",
@@ -471,6 +473,12 @@
   "cardEndedTaskMerged": "{task} merged before you answered, so nothing here was done.",
   "cardEndedTaskReleased": "{task} was released before you answered, so nothing here was done.",
   "cardEndedTaskSentence": "{line} Your first mate: “{sentence}”",
+  "cardEndedUnsentPicks": {
+    "plural": "count",
+    "one": "{count} pick not sent. Close deletes it.",
+    "other": "{count} picks not sent. Close deletes them."
+  },
+  "cardEndedWithTask": "This card ended when {task} closed. Nothing on it waits on you.",
   "cardFileInChange": "in the change",
   "cardFileInFolder": "saved in the folder {folder}",
   "cardFileLabel": "File",

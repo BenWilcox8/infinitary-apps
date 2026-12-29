@@ -432,6 +432,7 @@
   "cardCrewmateSendFailed": "지금은 이 줄을 보낼 수 없어요.",
   "cardCrewmateSurface": "선원",
   "cardDecline": "거절",
+  "cardEndedAsideRest": "치워 두기 · 아직 보내지 않은 내용은 그대로 남아요",
   "cardEndedClose": "닫기",
   "cardEndedCloseCard": "카드 닫기",
   "cardEndedCloseRest": "닫기 · 이 카드에서 선장님을 기다리는 것이 없어요",
@@ -443,6 +444,7 @@
   "cardEndedPutOffEventLine": "선장님의 답장으로 {source}의 이벤트까지 미뤘어요. 그때 다시 돌아와요.",
   "cardEndedPutOffTimeLine": "선장님의 답장으로 {time}까지 미뤘어요. 그때 다시 돌아와요.",
   "cardEndedPutOffWordLine": "선장님의 답장으로 선장님 말씀이 있을 때까지 미뤘어요. 요청하시면 일등항해사가 다시 올려요.",
+  "cardEndedSendAnswers": "내 답변 보내기",
   "cardEndedSettledLine": "선장님의 답장으로 정해졌어요: {reason}. 이 카드에서 선장님을 기다리는 것이 없어요.",
   "cardEndedTaskCarriedOn": "답하시기 전에 {task} 작업을 {other}에서 이어서 진행하게 되어, 이 카드의 내용은 아무것도 실행되지 않았어요.",
   "cardEndedTaskClosed": "답하시기 전에 {task} 작업이 닫혀서, 이 카드의 내용은 아무것도 실행되지 않았어요.",
@@ -452,6 +454,11 @@
   "cardEndedTaskMerged": "답하시기 전에 {task} 작업이 병합되어, 이 카드의 내용은 아무것도 실행되지 않았어요.",
   "cardEndedTaskReleased": "답하시기 전에 {task} 작업이 릴리스되어, 이 카드의 내용은 아무것도 실행되지 않았어요.",
   "cardEndedTaskSentence": "{line} 일등항해사: “{sentence}”",
+  "cardEndedUnsentPicks": {
+    "plural": "count",
+    "other": "선택 {count}개 보내지 않음. 닫으면 삭제돼요."
+  },
+  "cardEndedWithTask": "{task} 작업이 닫히면서 이 카드도 끝났어요. 이 카드에서 선장님을 기다리는 것이 없어요.",
   "cardFileInChange": "변경에 포함됨",
   "cardFileInFolder": "{folder} 폴더에 저장됨",
   "cardFileLabel": "파일",
