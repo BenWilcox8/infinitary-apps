@@ -1074,6 +1074,8 @@
         "!tests/helpers/ownPython.test.ts",
         "!tests/helpers/processTable.test.ts",
         "!tests/release-workflows-pr-checks.test.ts",
+        "!tests/release-workflows-merged-onto-main.test.ts",
+        "!tests/release-workflows-journey-hold.test.ts",
         "!tests/release-workflows-public-admission.test.ts",
         "!tests/job-order-status.test.ts",
         "!tests/journey-status-git.test.ts",
