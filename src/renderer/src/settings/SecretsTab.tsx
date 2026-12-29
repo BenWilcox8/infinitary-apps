@@ -265,7 +265,7 @@ function SecretsPage() {
   };
   const ask: Ask = (action, asks, at) => {
     questionTrigger.current = asks;
-    setAsked({ at });
+    setAsked({ at, asks });
     void act(asks, action);
   };
   const answer: Answer = (pass, confirmed) => {
@@ -477,7 +477,11 @@ function SecretsPage() {
             <p role="status">{message}</p>
           )}
           {view.question?.handedOff && view.signedRemovalsHere && (
-            <SecretQuestion question={view.question} {...answeringOf(busy)} onAnswer={answer} />
+            <SecretQuestion
+              question={view.question}
+              {...answeringOf({ busy, asked })}
+              onAnswer={answer}
+            />
           )}
           {view.copyLocked && unlockNotice}
           {recoveryNeeded ? (
@@ -939,12 +943,12 @@ function OwnSecret({
   return (
     <>
       {always ? (
-        <SecretQuestion question={always} {...answeringOf(busy)} onAnswer={asking.answer} first />
+        <SecretQuestion question={always} {...answeringOf(asking)} onAnswer={asking.answer} first />
       ) : (
         !question && view.alwaysAllowed !== undefined && <CrewUse entry={entry} asking={asking} />
       )}
       {question ? (
-        <SecretQuestion question={question} {...answeringOf(busy)} onAnswer={asking.answer} />
+        <SecretQuestion question={question} {...answeringOf(asking)} onAnswer={asking.answer} />
       ) : (
         <div className="fm-secrets-actions">
           {copy}
@@ -1103,7 +1107,7 @@ function LeftOver({
     <div className="fm-secrets-kept" data-secrets-kept="left-over">
       <p className="fm-secrets-kept-note">{m.settingsSecretsKeptLeftOver()}</p>
       {question ? (
-        <SecretQuestion question={question} {...answeringOf(busy)} onAnswer={asking.answer} />
+        <SecretQuestion question={question} {...answeringOf(asking)} onAnswer={asking.answer} />
       ) : (
         <div className="fm-secrets-actions">
           <span data-secret-asks={`forget:${entry.ref}`}>
@@ -1282,7 +1286,7 @@ function Decisions({ rules, at, asking }: { rules: readonly Rule[]; at: string; 
             // The question names the decision in its first line, so the row's sentence steps aside.
             <SecretQuestion
               question={view.question}
-              {...answeringOf(busy)}
+              {...answeringOf(asking)}
               onAnswer={asking.answer}
               first
             />
@@ -1484,7 +1488,7 @@ function ApprovalDevices({ asking }: { asking: Asking }) {
             view.question.about.device === device.device ? (
               <SecretQuestion
                 question={view.question}
-                {...answeringOf(busy)}
+                {...answeringOf(asking)}
                 onAnswer={asking.answer}
               />
             ) : (
