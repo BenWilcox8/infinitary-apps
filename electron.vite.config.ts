@@ -24,7 +24,7 @@ import { PRODUCTION_CSP } from "./src/shared/csp";
 writeCompiledMessages(__dirname);
 
 /**
- * Injects the section 4 CSP as a meta fallback into the built index.html.
+ * Injects the section 4 CSP as a meta fallback into each built page.
  * Build-only: the dev server gets its (HMR-tolerant) policy via
  * onHeadersReceived in main, and a meta here would override it.
  */
@@ -184,7 +184,11 @@ export default defineConfig({
       // only a built window shows this.
       assetsInlineLimit: 0,
       rollupOptions: {
-        input: resolve(__dirname, "src/renderer/index.html"),
+        input: {
+          index: resolve(__dirname, "src/renderer/index.html"),
+          // The hidden page a shared panel's pictures are drawn in (src/main/panelPreviewWindow.ts).
+          "panel-preview": resolve(__dirname, "src/renderer/panel-preview.html"),
+        },
       },
     },
     resolve: {
