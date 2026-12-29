@@ -213,6 +213,8 @@ export type WriteAskSent = {
    * "A reader's offer rows").
    */
   pick?: { offer: string; choice?: string };
+  /** The app took the ask off its card before anyone chose (`IntegrationAsks.withdrawReplaced`). */
+  withdrawn?: true;
 };
 
 export class GithubGatewayService {
