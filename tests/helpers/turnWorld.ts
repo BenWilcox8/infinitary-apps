@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FILING_ACCOUNT } from "../../scripts/intake/discord-mark.mjs";
 import { readMethodTemplates } from "../../scripts/intake/draft-check.mjs";
+import { SETTING_FILE } from "../../scripts/intake/sending.mjs";
 import { REQUIRED } from "../../scripts/intake-labels.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -22,11 +23,29 @@ export const FILER = { login: FILING_ACCOUNT, id: 1002, type: "User" };
 export const BOT = { login: "github-actions[bot]", id: 41898282, type: "Bot" };
 export const CREWMATE_LINE = readMethodTemplates().crewmateLine;
 
+/** main's setting file with GitHub's reviews turned on. */
+export const REVIEWS_ON = {
+  [SETTING_FILE]: readFileSync(join(root, SETTING_FILE), "utf8").replace(
+    "GITHUB_REVIEWS = false;",
+    "GITHUB_REVIEWS = true;",
+  ),
+};
+
 type User = typeof AUTHOR;
-type Comment = { id: number; user: User; body: string; created_at: string; edits: Edit[] };
+type Comment = {
+  id: number;
+  user: User;
+  body: string;
+  created_at: string;
+  edits: Edit[];
+  /** The workflow account's own reactions, by REST's names. */
+  reactions?: string[];
+};
 type Edit = { at: string; by: User };
 type Run = { id: number; name: string; conclusion: string; jobs: Record<string, unknown>[] };
 type Params = Record<string, never> & { sha?: string; ref?: string; body?: string };
+/** GitHub gives every group of a comment, a used one or not; these are the two REST names here. */
+const REACTIONS: Record<string, string> = { THUMBS_UP: "+1", EYES: "eyes" };
 /** GitHub's REST timeline dates a commit by its committer and every other event by itself. */
 type RestEvent = {
   event: string;
@@ -97,6 +116,8 @@ export class TurnWorld {
   readonly labeled: { name: string; at: string }[] = [];
   /** The commits GitHub links to no account. */
   unlinked: string[] = [];
+  /** Files of main whose text differs from this checkout's, by path. */
+  files: Readonly<Record<string, string>> = {};
   labelWrites = 0;
   private minute = 0;
   private ids = 100;
@@ -202,6 +223,10 @@ export class TurnWorld {
           createdAt: each.created_at,
           ...newestEdit(each.edits),
           body: each.body,
+          reactionGroups: Object.entries(REACTIONS).map(([content, name]) => ({
+            content,
+            viewerHasReacted: each.reactions?.includes(name) ?? false,
+          })),
           author: actor(each.user),
         })),
       },
@@ -324,9 +349,13 @@ export class TurnWorld {
         (await list(params)).data,
       rest: {
         repos: {
-          // main's setting file as it stands in this checkout.
+          // main's file as it stands in this checkout, unless the test gives it another text.
           getContent: async ({ path }: { path: string }) => ({
-            data: { content: readFileSync(join(root, path)).toString("base64") },
+            data: {
+              content: Buffer.from(
+                this.files[path] ?? readFileSync(join(root, path), "utf8"),
+              ).toString("base64"),
+            },
           }),
           getCollaboratorPermissionLevel: async ({ username }: { username: string }) => ({
             data: {
@@ -345,6 +374,21 @@ export class TurnWorld {
           list: async () => ({
             data: this.kind === "pull" && this.state === "open" ? [this.pull()] : [],
           }),
+          listReviews: async () => ({ data: [] }),
+          listReviewComments: async () => ({ data: [] }),
+        },
+        reactions: {
+          createForIssueComment: async ({
+            comment_id,
+            content,
+          }: {
+            comment_id: number;
+            content: string;
+          }) => {
+            const comment = this.comments.find((each) => each.id === comment_id)!;
+            comment.reactions = [...(comment.reactions ?? []), content];
+            return { data: {} };
+          },
         },
         actions: {
           listWorkflowRunsForRepo: async ({ head_sha }: { head_sha: string }) => ({
