@@ -1027,6 +1027,8 @@ export class CrewSupervisor {
     // Firstmate wake path is attached, so its eventual outcome is not lost.
     queueMicrotask(() => {
       this.recoverPolicyNotices();
+      // Before the next card of each chain comes up, so none comes up for a connection replaced meanwhile.
+      this.integrationAsks.withdrawFromNowOn();
       // A stop between a click taking a card's asks and the next card coming
       // up leaves that card down: it comes up now, and a card up is redrawn.
       for (const record of this.options.tasks.listLive())

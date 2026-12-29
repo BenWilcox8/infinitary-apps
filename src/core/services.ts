@@ -717,6 +717,7 @@ async function buildServices(
     outsideReads,
     moveKeys: moveIntegrationKeys,
     offerPanels,
+    onConnectionsChanged,
   } = startHomeIntegrations({
     host,
     paths,
@@ -1044,6 +1045,7 @@ async function buildServices(
     },
   });
   attachCrewFacts(taskFacts, supervisor, computerLoads);
+  onConnectionsChanged(() => supervisor.integrationAsks.withdrawReplaced());
   closingResolutionOf = (taskId) => supervisor.cards.newestResolutionForTask(taskId);
   const { secrets, secretBrings } = startHomeSecrets({
     host,
