@@ -3032,8 +3032,11 @@ The app's own UIKit log names that drop: it evaluates the touch with `ignoreInte
 A check that a control can be pressed waits the same way before it asks XCTest, since right after the iPad's last card closed, XCTest found no tap point for the reply line when the check asked at once.
 Any other such check waits on the load clock until XCTest finds the control's tap point (`waitForPhonePress`), since on a busy iPad the sidebar's first group read none right after it appeared.
 A typed field waits for keyboard focus after its tap (`focusForPhoneTyping`), so a dropped tap fails where it happened rather than at the typing.
-A steady reading says only that the target holds still now: a card shows before its body draws, and the body then grows from its 48-point placeholder and carries the reply row under it down.
-So a step that presses a card's reply row right after showing the card first waits for the shown body's reveal (`waitForShownBodyRevealed`), since a tap whose point XCTest read before that move lands where the field was and focuses nothing (INF-4820).
+A steady reading says only that the target holds still now:
+a card shows before its body draws,
+and the body then grows from its 48-point placeholder and carries the thread's button and the reply row under it down.
+So a step that presses either right after showing the card first waits for the shown body's reveal (`waitForShownBodyRevealed`),
+since a tap whose point XCTest read before that move lands where the control was and does nothing (INF-4820).
 The newest message's long-press menu is rebuilt while open as the stage's card body finishes drawing, and a tap that lands during that rebuild reaches no item and leaves the menu open.
 So the talk-compose part long-presses the newest message only once the test home reports that message's answer judged and the notice card the mock leaves it is up with its body revealed (INF-7085), as a card pager pick waits for the shown body's reveal (INF-1651).
 A long press that selects a card's words holds a fixed 1.2 seconds, and WebKit starts the selection only once the app's main thread is free.
