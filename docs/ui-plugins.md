@@ -238,7 +238,11 @@ memory and disk space observations,
 with receiver-owned age and unknown reasons,
 through `inf:computers:resources` and its same-named value push (`docs/helper.md`,
 "Shared live readings").
-Its polling only renews a bounded demand lease; the core's `ComputerResourceFeed`, not a subscriber's executor, owns the single per-computer sampling cadence.
+Its polling only renews a bounded demand lease,
+and rests while the window cannot be seen (`pollWhileSeen`);
+the core's `ComputerResourceFeed`,
+not a subscriber's executor,
+owns the single per-computer sampling cadence.
 The renderer shares its upstream resource push and fans the same frozen value out to every local subscriber.
 Personal panels may declare this read; no undeclared frame or panel can subscribe.
 No resource refresh writes the task record or the panel store.

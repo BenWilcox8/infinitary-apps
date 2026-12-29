@@ -835,7 +835,8 @@ A task change publishes only when it starts crew work or moves a computer's decl
 Each round sets the next one before it publishes and refreshes, so a task change heard inside it, such as the note that keeps an ended heavy run on its task, joins that round instead of starting a second loop; `src/core/placed/computerResourceFeed.rounds.test.ts` checks on the real feed, task record and loads that at most one round waits, one while anything asks, and every round asks every computer not sampled since it was due, in every order of its steps up to its bound.
 A slow computer cannot hold another computer's completed reading back.
 The renderer shares one upstream push subscription and freezes each pushed value before fanning it out to its local readers.
-Read-catalog subscribers renew demand every five seconds; those requests return the shared cache rather than starting their own loops.
+Read-catalog subscribers renew demand every five seconds while their window can be seen ([Readings rest unseen](helper/readings-rest-unseen.md));
+those requests return the shared cache rather than starting their own loops.
 The last screen demand expires after fifteen seconds.
 Without a screen asking,
 only crew work keeps samples going (`crewAtWork`):
