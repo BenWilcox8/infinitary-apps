@@ -1325,6 +1325,31 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "scripts/gh-patience.sh",
     readers: ["tests/release-workflows-handoff.test.ts"],
   },
+  // Each of these runs the branch check's base step through tests/helpers/pushedBranch.ts,
+  // and two of them the phone request's checkout: the helper names the action and both
+  // workflows, and the reach reads such paths only in a test's own text.
+  {
+    owns: (path) =>
+      path.startsWith(".github/actions/change-base/") || path === ".github/workflows/ci.yml",
+    readers: [
+      "tests/release-workflows-change-base.test.ts",
+      "tests/release-workflows-deleted-practice.test.ts",
+      "tests/release-workflows-reused-check.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === ".github/workflows/phone.yml",
+    readers: [
+      "tests/release-workflows-change-base.test.ts",
+      "tests/release-workflows-deleted-practice.test.ts",
+    ],
+  },
+  // The deleted practice version test starts the phone chooser as a program, never importing it,
+  // so it reaches what the chooser imports only here.
+  {
+    owns: (path, root) => moduleImports(root, "scripts/affected-phone.ts").has(path),
+    readers: ["tests/release-workflows-deleted-practice.test.ts"],
+  },
   // The secret task folder and ask status tests build the command process into one bundle and
   // forks it, so every file the bundle inlines is read at run time: a change that
   // pulled SQLite into the bundle failed merge batch #338 (INF-8265, repaired by INF-8390).
