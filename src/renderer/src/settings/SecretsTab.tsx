@@ -3,6 +3,10 @@ import { formatDate, formatList, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { needsReference, secretName } from "@shared/secretNames";
 import {
+  secretsLocalRecoveryCannotConfirm,
+  secretsRecoveryCannotConfirm,
+} from "@shared/secretRecovery";
+import {
   decisionWords,
   SECRET_COPY_WORDS,
   SECRET_ROW_ITEM,
@@ -15,7 +19,6 @@ import {
   type SecretsView,
   secretEntryInputSchema,
   secretsCrewOff,
-  secretsRecoveryCannotConfirm,
   secretsRestartWords,
 } from "@shared/secrets";
 import {
@@ -1533,8 +1536,8 @@ function Recovery({
   const available = there === null ? view.recoveryAvailable : !!view.signedRecoveryHere;
   const elsewhere = there !== null && !available;
   const why = view.signedRecoveryHere === false ? m.secretsNeedApprover() : notInViews(there);
-  const ready = available && view.availability === "available";
-  const cannotConfirm = secretsRecoveryCannotConfirm(view);
+  const cannotConfirm = secretsLocalRecoveryCannotConfirm(view);
+  const ready = available && view.availability === "available" && !cannotConfirm;
   const restoreReady = available && view.availability !== "locked" && !cannotConfirm;
   const waits = busy !== null || editing;
   const waiting = m.settingsSecretsFinishFormOrChange();
@@ -1555,15 +1558,17 @@ function Recovery({
           variant="secondary"
           off={waits || !ready}
           note={
-            elsewhere
-              ? why
-              : waits
-                ? waiting
-                : !available
-                  ? SECRETS_RECOVERY_WORDS.unavailable
-                  : !ready
-                    ? SECRETS_WORDS.unavailable
-                    : undefined
+            cannotConfirm
+              ? cannotConfirmNote(there)
+              : elsewhere
+                ? why
+                : waits
+                  ? waiting
+                  : !available
+                    ? SECRETS_RECOVERY_WORDS.unavailable
+                    : !ready
+                      ? SECRETS_WORDS.unavailable
+                      : undefined
           }
           onClick={() => void act("backup-recovery", { kind: "backup-recovery" })}
         >
