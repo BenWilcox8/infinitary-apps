@@ -520,6 +520,7 @@
         "!src/core/placed/loadPeak.integration.test.ts",
         "!src/core/placed/graphicsReader.integration.test.ts",
         "!src/core/placed/macGraphics.integration.test.ts",
+        "!src/core/placed/macGraphics.test.ts",
         "!src/core/placed/loadOwnPlace.integration.test.ts",
         "!src/core/placed/loadLostConnection.integration.test.ts",
         "!src/core/placed/loadRefusedStart.integration.test.ts",
