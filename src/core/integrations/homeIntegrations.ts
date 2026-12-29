@@ -282,7 +282,7 @@ export function startHomeIntegrations(options: {
         panelAsks.asking(kept.ask, kept.card);
         return { card: kept.card };
       },
-      take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId),
+      take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId, askId),
       record: (taskId, askId, outcome) =>
         tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome),
       // Allow for the rest of this task lives on the task's record (INF-2993).

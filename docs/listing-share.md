@@ -124,7 +124,10 @@ No step pushes over a branch that changed since the card: each push names the co
 Each step first reads whether it already happened, so a share that stopped after the click is finished by running it again with the same files and no second click.
 It ends with one repository, one fork, one pull request and one acceptance.
 The crewmate hears that it stopped (`write-answered`) and runs `infinitary-share-axi finish`.
-When the app quit in the middle, the crewmate is told at the next start (`CardWriteAsks.tellCutShares`).
+When the app quit in the middle,
+or before the crewmate heard,
+it is told once at the next start (`CardWriteAsks.tellCutPresses`,
+and `tellCutShares` for a share taken before the click marked it untold).
 A finish that fails, such as with no connection, leaves the share stopped, to be finished later.
 A share whose account, repository or listing changed since its card needs a new draft and a new click.
 

@@ -595,7 +595,11 @@ export function startHomeCrew({
       const kind = tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === askId)?.kind;
       if (kind === "integration") return integrations.sendAsk(taskId, askId, choice);
       if (kind === "web")
-        return readerWeb.sendTaken(taskId, tasks.delivery.takeWriteAsk(taskId, askId), choice);
+        return readerWeb.sendTaken(
+          taskId,
+          tasks.delivery.takeWriteAsk(taskId, askId, askId),
+          choice,
+        );
       return githubGateway.sendAsk(taskId, askId);
     },
     // An unsafe data reader's write and web page join the same approval cards:
