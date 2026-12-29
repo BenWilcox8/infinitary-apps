@@ -1,4 +1,5 @@
 import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
@@ -45,9 +46,11 @@ const RUNS = [
   })),
 ];
 
+test.describe.configure({ mode: "serial" });
+
 for (const { state, width, height, suffix } of RUNS)
   test(`picture ${state.name}${suffix}`, async ({}, testInfo) => {
-    const OUT = testInfo.outputPath("shots");
+    const OUT = join(testInfo.project.outputDir, "critique-shots");
     mkdirSync(OUT, { recursive: true });
     test.setTimeout(240_000);
     const userDataDir = scratchDir("infinitary-critique-pictures-");
@@ -119,5 +122,8 @@ for (const { state, width, height, suffix } of RUNS)
     } finally {
       await launched.close();
     }
-    throw new Error("Pictures taken; failing on purpose so the run keeps them");
   });
+
+test("every picture is taken, and this failure keeps them", () => {
+  throw new Error("Pictures taken; failing on purpose so the run keeps them");
+});
