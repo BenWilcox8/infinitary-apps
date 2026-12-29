@@ -324,6 +324,7 @@
         "!tests/helpers/sshServer.ts",
         "!src/core/devices/macDownloadSources.integration.test.ts",
         "!src/core/pi/bedrockConnection.integration.test.ts",
+        "!src/core/pi/ownedSearch.integration.test.ts",
         "!src/core/privacy/captureWatch.integration.test.ts",
         "!src/core/privacy/heldInOpen.integration.test.ts",
         "!src/core/policy/readPolicy.plist.integration.test.ts",
