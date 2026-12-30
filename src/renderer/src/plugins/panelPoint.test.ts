@@ -337,7 +337,6 @@ describe("the view a panel that reads the board is handed", () => {
     });
   });
 
-  // A panel can follow the card on screen: the card's own id, or null when no card is on screen.
   describe("the card on screen", () => {
     const view = () => panelViewOf(panelViewKey(shell()));
     beforeEach(() => {
