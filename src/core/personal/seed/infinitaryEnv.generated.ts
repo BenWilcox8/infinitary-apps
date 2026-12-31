@@ -1580,7 +1580,8 @@ declare module "@infinitary/contracts" {
     shownTaskId: string | null;
     /**
      * The card on screen now, a past card by its own id, or null when no card
-     * is: a task's page, a panel's card, the conversation or the list.
+     * is: a task's page, a panel's card, the conversation or the list. In the
+     * phone apps it is always null, even with a card open.
      */
     shownCardId: string | null;
     /**
