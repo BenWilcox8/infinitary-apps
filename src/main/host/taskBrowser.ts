@@ -34,6 +34,7 @@ import {
   session as electronSession,
   net,
   type Session,
+  systemPreferences,
   type WebContents,
   type WebPreferences,
   webFrameMain,
@@ -45,10 +46,13 @@ import {
   createChromeEngine,
   removeCachesOutside,
 } from "./chrome/chromeEngine";
+import { createFrontWatch, type WatchFront } from "./chrome/chromeFront";
 import { readInstalledBrowserPolicy } from "./chrome/chromePolicy";
 import { findInstalledBrowser, hideAppArguments, ownBrowserArguments } from "./chrome/findChrome";
+import { darwinFront } from "./darwinFront";
 import { endingWithFrame } from "./endingWithFrame";
 import { installedEngineOrder, openInEngine } from "./engineChoice";
+import { answerRequest, holdFirstDocument, startRenderer } from "./firstDocument";
 import { inputThroughFrames } from "./offscreenInput";
 import { OpeningWindows } from "./openingWindows";
 import { systemClipboard } from "./pageClipboard";
@@ -118,9 +122,9 @@ const pageRefusals = new WeakMap<WebContents, (refusal: HostBrowserRefusal) => v
 const documentRequests = new WeakMap<WebContents, { method: string; formAnswer: boolean }>();
 
 /**
- * Track from the session's request hook, before the document can commit.
- * A popup without an opener can commit before did-create-window gives it
- * to drivePage; installing these listeners there misses its first POST.
+ * Track from the session's request hook, which hears each document's request
+ * before that document can commit. A popup's first POST is heard here too:
+ * did-create-window gives its window to drivePage first, then its load begins.
  */
 function noteDocumentRequest(contents: WebContents, method: string): void {
   const previous = documentRequests.get(contents);
@@ -396,10 +400,11 @@ async function keptProfileSession(proxy: HostBrowserOpen["proxy"]): Promise<Sess
         ...topPageOf(details),
       };
       const open = keptOpenOf(details.webContents);
-      const allowed = open
-        ? open.allow(request)
-        : [...new Set(keptPages.values())].some((each) => each.allow(request));
-      callback({ cancel: !allowed });
+      const allow = (): boolean =>
+        open
+          ? open.allow(request)
+          : [...new Set(keptPages.values())].some((each) => each.allow(request));
+      answerRequest(details, allow, callback);
     });
     // Every browser in the profile runs under this computer's one policy, so
     // a request no page made takes the headers any of them would add.
@@ -501,14 +506,22 @@ async function forgetAllInKeptProfile(): Promise<void> {
   const jar = cookieJar(ses);
   await jar.remove(await jar.all());
   await ses.clearStorageData({
-    storages: ["cookies", "localstorage", "indexdb", "cachestorage", "serviceworkers"],
+    storages: [
+      "cookies",
+      "localstorage",
+      "indexdb",
+      "cachestorage",
+      "serviceworkers",
+      "filesystem",
+    ],
   });
   await ses.clearCache();
 }
 
 /**
  * The built-in engine's kept profile, signed out of sites: the cookies the
- * core picks, and each origin's own site data.
+ * core picks, and each origin's own site data, on its own pages and inside
+ * any other site's.
  */
 async function forgetInKeptProfile(
   pick: (cookies: readonly HostCookie[]) => HostCookie[],
@@ -517,12 +530,14 @@ async function forgetInKeptProfile(
   const ses = keptSession?.ses ?? electronSession.fromPartition(KEPT_PARTITION);
   const jar = cookieJar(ses);
   await jar.remove(pick(await jar.all()));
-  for (const origin of origins) {
-    await ses.clearStorageData({
-      origin,
-      storages: ["localstorage", "indexdb", "cachestorage", "serviceworkers"],
-    });
-  }
+  if (origins.length === 0) return;
+  // `clearStorageData` reaches only what an origin kept on its own pages. No cookies
+  // here: `clearData` takes those of every name under the origin's whole domain.
+  await ses.clearData({
+    origins: [...origins],
+    originMatchingMode: "origin-in-all-contexts",
+    dataTypes: ["localStorage", "indexedDB", "serviceWorkers", "fileSystems", "cache"],
+  });
 }
 
 async function openKeptPage(input: HostBrowserOpen): Promise<HostBrowserPage> {
@@ -602,14 +617,13 @@ async function openTaskPage(input: HostBrowserOpen): Promise<HostBrowserPage> {
     if (details.resourceType === "mainFrame" && details.webContents) {
       noteDocumentRequest(details.webContents, details.method);
     }
-    callback({
-      cancel: !input.allow({
-        url: details.url,
-        topLevel: details.resourceType === "mainFrame",
-        frame: details.resourceType === "subFrame",
-        ...topPageOf(details),
-      }),
-    });
+    const request = {
+      url: details.url,
+      topLevel: details.resourceType === "mainFrame",
+      frame: details.resourceType === "subFrame",
+      ...topPageOf(details),
+    };
+    answerRequest(details, () => input.allow(request), callback);
   });
   ses.webRequest.onBeforeSendHeaders({ urls: ["<all_urls>"] }, (details, callback) => {
     callback({ requestHeaders: withHeaders(details, input) });
@@ -804,7 +818,10 @@ async function drivePage(
 
   const dialogHeard = leaveDialogsToProtocol(contents);
   const protocol = contents.debugger;
+  const guarded = opening.guardOf(win);
+  if (guarded) startRenderer(contents);
   protocol.attach("1.3");
+  if (guarded) holdFirstDocument(contents, guarded);
   // A frame from another site is a target of its own, reached through its own session.
   const { send: reach, ended: framesEnded } = endingWithFrame(
     async <T = Record<string, unknown>>(
@@ -823,6 +840,8 @@ async function drivePage(
     url: () => (contents.isDestroyed() ? "" : contents.getURL()),
     clipboard: systemClipboard,
     windowsReady: () => opening.allReady(),
+    // The session's own hooks ask the core about a worker's requests.
+    framesOnly: true,
   };
   const send = pageSend(shared);
   // The size it lays out at now: its own, until the core resizes it.
@@ -933,9 +952,13 @@ async function drivePage(
       await drawn.wait();
       await commands.hover(point);
     },
-    drag: async (source, destination) => {
+    clearPoint: async (target) => {
       await drawn.wait();
-      return commands.drag(source, destination);
+      return commands.clearPoint(target);
+    },
+    drag: async (source, destination, options) => {
+      await drawn.wait();
+      return commands.drag(source, destination, options);
     },
     capture: (options) =>
       besideStill(state, () =>
@@ -1118,10 +1141,9 @@ export function createTaskBrowserHost(
 ): HostTaskBrowser {
   // A page a website opens loads its first document with the identity its
   // renderer and session start from: Electron's per-page override does not
-  // reach it (electron/electron#45897), and the page's protocol reaches a
-  // page with no opener only after that document commits. So the ordinary
-  // identity is Electron's fallback, set before any page opens. The app's
-  // own windows show only its own files, which do not read it.
+  // reach it (electron/electron#45897). So the ordinary identity is
+  // Electron's fallback, set before any page opens. The app's own windows
+  // show only its own files, which do not read it.
   app.userAgentFallback = ordinaryUserAgent(app.userAgentFallback);
   // Leftovers of browsers' own profiles from a run that ended without
   // closing them go before any browser makes its own there.
@@ -1177,9 +1199,9 @@ export function createTaskBrowserHost(
     ...(openApp ? { openApp } : {}),
     kept: {
       // Each engine keeps separate sign-ins, even after the preferred engine changes.
-      forget: async (pick, origins) => {
+      forget: async (pick, origins, shownIn) => {
         await forgetInKeptProfile(pick, origins);
-        for (const { kept } of installed) await kept.forget?.(pick, origins);
+        for (const { kept } of installed) await kept.forget?.(pick, origins, shownIn);
       },
       forgetAll: async () => {
         await forgetAllInKeptProfile();
@@ -1275,6 +1297,14 @@ async function hideApp(pid: number): Promise<void> {
   });
 }
 
+/** The one watch of the app in front on a Mac, made with the first engine there. */
+let frontWatch: WatchFront | undefined;
+function watchFront(): WatchFront | undefined {
+  const front = frontWatch ? undefined : darwinFront(systemPreferences);
+  if (front) frontWatch = createFrontWatch(front);
+  return frontWatch;
+}
+
 /** Each browser's own Chrome still running, stopped as the app quits. */
 const freshEngines = new Set<ChromeEngine>();
 function forget(engine: ChromeEngine): void {
@@ -1318,7 +1348,11 @@ function chromeEngine(
     log: (line) => console.info(line),
     claims: (url) => app.getApplicationNameForProtocol(url) !== "",
     ...(hostPlatform() === "darwin"
-      ? { ownBrowser: (url) => openOwnBrowser(executable(), url), hideApp }
+      ? {
+          ownBrowser: (url) => openOwnBrowser(executable(), url),
+          hideApp,
+          watchFront: watchFront(),
+        }
       : {}),
     ...(options.kept ? { kept: true as const } : {}),
     ...(options.fresh ? { fresh: options.fresh } : {}),
